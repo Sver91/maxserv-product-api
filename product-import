@@ -1,0 +1,1 @@
+0 3 * * * root /usr/local/bin/run-import.sh >> /var/log/product-import.log 2>&1

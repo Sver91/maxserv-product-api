@@ -1,0 +1,23 @@
+FROM php:8.2.12-cli
+
+RUN apt-get update && apt-get install -y cron tzdata && \
+    ln -snf /usr/share/zoneinfo/Europe/Amsterdam /etc/localtime && \
+    echo Europe/Amsterdam > /etc/timezone && \
+    docker-php-ext-install mysqli pdo pdo_mysql && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV TZ=Europe/Amsterdam
+
+WORKDIR /var/www/html
+
+COPY product-import /etc/cron.d/product-import
+COPY run-import.sh /usr/local/bin/run-import.sh
+
+RUN chmod 0644 /etc/cron.d/product-import && \
+    chmod +x /usr/local/bin/run-import.sh
+
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

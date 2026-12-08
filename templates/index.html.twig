@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productoverzicht</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 30px;
+        background-color: whitesmoke;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    input,
+    select,
+    button {
+        height: 38px;
+        padding: 8px 12px;
+        box-sizing: border-box;
+    }
+
+    .dark-mode-button {
+        margin-left: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        box-shadow: 2px 2px 5px lightgray;
+    }
+
+    th {
+        background-color: lightgray;
+        text-align: left;
+        padding: 12px;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid lightgray;
+        vertical-align: top;
+    }
+
+    tr:hover {
+        background-color: whitesmoke;
+    }
+
+    /* Darkmode */
+
+    body.dark-mode {
+        background-color: #222;
+        color: white;
+    }
+
+    body.dark-mode table {
+        background-color: #333;
+        color: white;
+    }
+
+    body.dark-mode th {
+        background-color: #444;
+    }
+
+    body.dark-mode td {
+        border-bottom: 1px solid #555;
+    }
+
+    body.dark-mode tr:hover {
+        background-color: #555;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+        background-color: #444;
+        color: white;
+        border: 1px solid #666;
+    }
+
+    body.dark-mode button {
+        ackground-color: #555;
+        olor: white;
+        order: 1px solid #777;
+        cursor: pointer;
+    }
+
+    body.dark-mode button:hover {
+        background-color: #666;
+    }
+</style>
+
+</head>
+
+<body>
+
+    <h1>Productoverzicht</h1>
+
+        <form method="GET" action="/">
+        <input
+            type="text"
+            name="search"
+            placeholder="Zoek op productnaam..."
+            value="{{ search }}"
+        >
+
+        <select name="category">
+            <option value="" {% if category == '' %}selected{% endif %}>
+                Alle categorieën
+            </option>
+
+            {% for availableCategory in categories %}
+                <option value="{{ availableCategory }}"
+                    {% if category == availableCategory %}selected{% endif %}>
+                    {{ availableCategory }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="" {% if sort == '' %}selected{% endif %}>
+                Niet sorteren
+            </option>
+            
+            <option value="title_asc" {% if sort == 'title_asc' %}selected{% endif %}>
+                Naam A-Z
+            </option>
+
+            <option value="title_desc" {% if sort == 'title_desc' %}selected{% endif %}>
+                Naam Z-A
+            </option>
+
+            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>
+                Prijs laag naar hoog
+            </option>
+
+            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>
+                Prijs hoog naar laag
+            </option>
+        </select>
+
+        <button type="submit">Zoeken</button>
+        <button type="button" id="darkModeButton" class="dark-mode-button">
+            Darkmode
+        </button>
+    </form>
+
+    <div class="product-container">
+
+        <p>Aantal producten gevonden: {{ products|length }}</p>
+
+        {% if products is empty %}
+            <!--<p>Geen producten gevonden.</p>-->
+        {% else %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Afbeelding</th>
+                        <th>Productnaam</th>
+                        <th>Beschrijving</th>
+                        <th>Oorspronkelijke prijs</th>
+                        <th>Korting</th>
+                        <th>prijs met korting</th>
+                        <th>Merk</th>
+                        <th>Categorie</th>
+                        <th>Voorraad</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td><img src="{{ product.thumbnail }}" alt="{{ product.title }}" width="80"></td>
+                            <td>{{ product.title }}</td>
+                            <td>{{ product.description }}</td>
+                            {% set originalPrice = product.price %}
+                            {% set discountPercentage = product.discount_percentage %}
+                            {% set discountedPrice = originalPrice - (originalPrice * discountPercentage / 100) %}
+                            <td>€ {{ originalPrice|number_format(2, ',', '.') }}</td>
+                            <td>{{ discountPercentage }}%</td>
+                            <td>€ {{ discountedPrice|number_format(2, ',', '.') }}</td>
+                            <td>{{ product.brand }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>{{ product.stock }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% endif %}
+
+    </div>
+<script>
+    const darkModeButton = document.getElementById('darkModeButton');
+
+    // Controleer welke modus eerder is opgeslagen
+    const savedMode = localStorage.getItem('darkMode');
+
+    // Herstel de opgeslagen modus
+    if (savedMode === 'enabled') {
+        document.body.classList.add('dark-mode');
+        darkModeButton.textContent = 'Lightmode';
+    }
+
+    darkModeButton.addEventListener('click', function () {
+
+        document.body.classList.toggle('dark-mode');
+
+        if (document.body.classList.contains('dark-mode')) {
+
+            localStorage.setItem('darkMode', 'enabled');
+            darkModeButton.textContent = 'Lightmode';
+
+        } else {
+
+            localStorage.setItem('darkMode', 'disabled');
+            darkModeButton.textContent = 'Darkmode';
+
+        }
+    });
+</script>
+</body>
+</html>

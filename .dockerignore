@@ -1,0 +1,17 @@
+# Ignore everything  by default
+*
+
+# Source
+!/config
+!/public
+!/packages
+!/templates
+
+# Composer
+!/composer.json
+!/composer.lock
+
+# Import
+!/product-import
+!/run-import.sh
+!/docker-entrypoint.sh

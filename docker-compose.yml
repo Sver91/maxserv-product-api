@@ -1,0 +1,66 @@
+services:
+  db:
+    image: mysql:8.0.35
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: database
+      MYSQL_USER: username
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.1-apache
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      - PMA_ARBITRARY=1
+      - PMA_HOST=db
+      - PMA_PORT=3306
+  
+  import:
+    build:
+      context: .
+      dockerfile: Dockerfile.import
+    container_name: import
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: username
+      DB_PASSWORD: password
+      DB_DATABASE: database
+      TZ: Europe/Amsterdam
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/var/www/html
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app
+    environment:
+      DB_HOST: db
+      DB_USER: username
+      DB_PASSWORD: password
+      DB_DATABASE: database
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+volumes:
+  mysql_data:
