@@ -19,20 +19,43 @@ class ProductApiClient
 
     public function getProducts(): array
     {
+        $products = [];
+        $limit = 100;
+        $skip = 0;
+        $total = null;
+
         try {
-            $response = $this->client->get('https://dummyjson.com/products?limit=100');
-
-            $body = $response->getBody()->getContents();
-
-            $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-
-            if (!isset($data['products']) || !is_array($data['products'])) {
-                throw new \RuntimeException(
-                    'De API-respons bevat geen geldige productenlijst.'
+            do {
+                $response = $this->client->get('https://dummyjson.com/products',
+                    [
+                        'query' => [
+                            'limit' => $limit,
+                            'skip' => $skip,
+                        ],
+                    ]
                 );
-            }
 
-            return $data['products'];
+                $body = $response->getBody()->getContents();
+
+                $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+
+                if (!isset($data['products']) || !is_array($data['products']) || !isset($data['total'])) {
+                    throw new \RuntimeException(
+                        'De API-respons bevat geen geldige productenlijst.'
+                    );
+                }
+
+                $batch = $data['products'];
+
+                $products = array_merge($products, $batch);
+
+                $total = (int) $data['total'];
+
+                $skip += count($batch);
+
+            } while ($skip < $total && count($batch) > 0);
+
+            return $products;
 
         } catch (GuzzleException $exception) {
             throw new \RuntimeException(
