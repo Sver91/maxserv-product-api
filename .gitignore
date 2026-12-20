@@ -15,6 +15,7 @@
 !/Dockerfile
 !/docker-compose.yml
 !/.dockerignore
+!/database.sql
 
 # Configuration
 !/config
